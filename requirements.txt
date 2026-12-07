@@ -1,0 +1,12 @@
+qiskit>=2.0
+qiskit-aer>=0.17
+qiskit-machine-learning>=0.8
+numpy
+pandas
+scikit-learn
+matplotlib
+pylatexenc
+jupyter
+pyyaml
+tqdm
+pytest

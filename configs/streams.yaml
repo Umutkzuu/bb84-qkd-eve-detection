@@ -1,0 +1,29 @@
+seed: 7
+n_streams: 48
+sessions_per_stream: 60
+n_qubits: 512
+sample_fraction: 0.5
+
+channel_sampler:
+  depolarizing: [0.0, 0.06]
+  amp_damping:  [0.0, 0.06]
+  readout:      [0.0, 0.02]
+drift_step_frac: 0.04
+
+attacked_stream_frac: 0.7
+attack_start_range: [15, 45]
+attack_choices:
+  - {name: intercept_resend, rate: 0.05}
+  - {name: intercept_resend, rate: 0.1}
+  - {name: intercept_resend, rate: 0.2}
+  - {name: breidbart, rate: 0.05}
+  - {name: breidbart, rate: 0.1}
+  - {name: breidbart, rate: 0.2}
+
+context:
+  window: 30
+  accept_z: 2.5
+  cusum_k: 0.5
+  freeze_cusum: null
+
+output: data/processed/streams.csv

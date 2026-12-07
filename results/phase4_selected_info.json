@@ -1,0 +1,13 @@
+{
+  "columns": [
+    "ctx_cusum",
+    "qber_symmetric_est",
+    "qber_z0",
+    "qber_x"
+  ],
+  "qsvc_params": {
+    "C": 100.0,
+    "bandwidth": 0.05
+  },
+  "qsvc_tune_auc": 0.9018242783503634
+}

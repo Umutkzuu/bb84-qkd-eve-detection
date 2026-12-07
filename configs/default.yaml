@@ -1,0 +1,25 @@
+seed: 42
+n_qubits: 512
+sessions_per_setting: 60
+sample_fraction: 0.5
+
+channel_mode: random
+channel_sampler:
+  depolarizing: [0.0, 0.06]
+  amp_damping:  [0.0, 0.06]
+  readout:      [0.0, 0.02]
+
+noise_levels: [0.0, 0.01, 0.02, 0.04]
+
+attacks:
+  - {name: none, weight: 8}
+  - {name: intercept_resend, rate: 0.05}
+  - {name: intercept_resend, rate: 0.1}
+  - {name: intercept_resend, rate: 0.2}
+  - {name: intercept_resend, rate: 0.5}
+  - {name: breidbart, rate: 0.05}
+  - {name: breidbart, rate: 0.1}
+  - {name: breidbart, rate: 0.2}
+  - {name: biased_intercept_resend, rate: 0.1, p_x: 0.1}
+
+output: data/processed/sessions.csv

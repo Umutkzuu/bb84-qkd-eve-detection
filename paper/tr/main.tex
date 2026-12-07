@@ -1,0 +1,301 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,shorthands=:!]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{../figures/}}
+\renewcommand{\IEEEkeywordsname}{Anahtar Kelimeler}
+
+\begin{document}
+
+\title{BB84 Kuantum Anahtar Dağıtımında Dinleyici Tespiti:\\
+Değişken Kanallar Altında Klasik ve Kuantum Makine Öğrenmesinin Adil Karşılaştırması}
+
+\author{\IEEEauthorblockN{Umut Kuzu}}
+
+\maketitle
+
+\begin{abstract}
+BB84 kuantum anahtar dağıtımında dinleme, geleneksel olarak kuantum bit hata oranının (QBER) sabit bir eşikle karşılaştırılmasıyla tespit edilir. Ancak düşük oranlı bir intercept-resend saldırısının eklediği hata, kanal gürültüsü içinde kolayca gizlenebilir. Bu çalışmada makine öğrenmesinin bu açığı kapatıp kapatamayacağını ve kuantum makine öğrenmesinin bir üstünlük sağlayıp sağlamadığını inceledik. BB84 protokolünü, parametreleri oturumdan oturuma değişen depolarizing, amplitude damping ve dedektör okuma gürültüsü altında Qiskit ile simüle ettik ve intercept-resend, Breidbart ve baz açısından taraflı saldırıları değerlendirdik. Tek bir oturum içinde Z/X intercept-resend saldırısının depolarizing gürültüden istatistiksel olarak ayırt edilemediğini gösterdik. Oturum içi özelliklerle elde edilen ROC-AUC değeri 4096 qubitlik bloklarda bile 0,81 civarında kalırken, kanalı bilen bir sınıflandırıcı 0,99'a ulaşmaktadır. Eksik bilgi kanalın taban çizgisidir ve bu bilgiyi geçmiş oturumlar sağlamaktadır. Nedensel bağlam özellikleri ve birikimli toplam (CUSUM) istatistiği, ayrı bir test setinde ROC-AUC değerini 0,727'den (QBER eşiği) 0,891'e yükseltmiştir. Etiket gerektirmeyen CUSUM dedektörü ise denetimli modellerle aynı başarımı göstermiştir (0,889). Girdi bilgisini, ayar bütçesini ve eğitim verisini eşitleyen bir protokol altında kuantum kernel destek vektör makinesi klasik modellerle eşit başarım göstermiş, varyasyonel kuantum sınıflandırıcı ise geride kalmıştır. Ayarlanan kuantum kernel, klasik bir kernel'e indirgendiği bölgede yer almakta, gürültüsüz simülatörde ayarlanan kernel ise ölçüm gürültüsü altında belirgin biçimde kötüleşmektedir. Bu problem için kuantum üstünlüğü gözlemlemedik.
+\end{abstract}
+
+\begin{IEEEkeywords}
+kuantum anahtar dağıtımı, BB84, dinleme tespiti, anomali tespiti, CUSUM, kuantum makine öğrenmesi, kuantum kernel yöntemleri
+\end{IEEEkeywords}
+
+\section{Giriş}
+
+Kuantum anahtar dağıtımı (QKD), iki tarafın güvenliği hesaplama zorluğuna değil fizik ilkelerine dayanan ortak bir gizli anahtar oluşturmasını sağlar. BB84 protokolünde~\cite{bb84} bir dinleyicinin (Eve) yaptığı her ölçüm iletilen durumları bozar ve kuantum bit hata oranını (QBER) yükseltir. Meşru taraflar QBER'i elenmiş anahtarın açıklanan bir alt kümesi üzerinden kestirir ve değer yaklaşık yüzde 11'lik eşiği aşarsa oturumu iptal eder. Bu eşik, BB84'ün asimptotik gizli anahtar oranının sıfıra indiği noktadır~\cite{shor2000}.
+
+Uygulamada kanal, Eve'den bağımsız olarak gürültülüdür. Kubitlerin yalnızca küçük bir bölümüne saldıran bir dinleyicinin eklediği hata, QBER'in istatistiksel dalgalanmasıyla ve oturumlar arasındaki değişimiyle aynı büyüklüktedir. Böyle bir saldırı makul her eşiğin altında kalırken anahtar bilgisini sızdırmaya devam eder. Son çalışmalar bu soruna makine öğrenmesi yöntemlerini uygulamış, geçici QBER özellikleri~\cite{isha2026} ve hibrit kuantum--klasik yinelemeli ağlar~\cite{alkuwari2025} kullanmıştır. Derleme çalışmaları da öğrenme tabanlı QKD izlemeye ilginin arttığını göstermektedir~\cite{alkuwari2026}. Bununla birlikte iki soru yanıtsız kalmaktadır. Birincisi, tespit başarımını ilke olarak sınırlayan nedir ve daha iyi özelliklerle ne kadarı geri kazanılabilir? İkincisi, kuantum makine öğrenmesi klasik modellerle eşit koşullarda karşılaştırıldığında bir üstünlük sağlar mı?
+
+Bu iki soruyu bir simülasyon çalışmasıyla ele aldık. Katkılarımız şunlardır:
+\begin{itemize}
+\item Bir BB84 oturumu içinde Z/X intercept-resend saldırısının ve depolarizing gürültünün özdeş hata istatistikleri ürettiğini analitik ve deneysel olarak gösterdik. Bu nedenle oturum içi özellikler, daha büyük blokların kaldıramadığı ancak kanal bilgisinin kaldırdığı bilgi kuramsal bir üst sınırla karşı karşıyadır.
+\item Kanal taban çizgisinin geçmiş oturumlardan kestirilebileceğini gösterdik. Nedensel bağlam özellikleri ve CUSUM istatistiği ROC-AUC değerinde 0,110'luk anlamlı bir iyileşme sağlamış, etiketsiz CUSUM dedektörü denetimli sınıflandırıcılarla aynı başarımı göstermiştir.
+\item Kuantum kernel ve varyasyonel sınıflandırıcıları, girdi bilgisini, ayar bütçesini ve eğitim verisini eşitleyen bir protokolle klasik modellerle karşılaştırdık ve ayrı bir test setinde değerlendirdik. Kuantum üstünlüğü bulmadık. Ayrıca iki pratik tuzak belirledik: kubit bütçesi bir özellik darboğazı oluşturmakta, gürültüsüz simülatörde yapılan ayar ise ölçüm gürültüsüne karşı kırılgan kernel'ler seçmektedir.
+\end{itemize}
+
+\section{Arka Plan ve İlgili Çalışmalar}
+
+\subsection{BB84 ve hata bütçesi}
+BB84'te Alice rastgele bitleri rastgele seçilen Z veya X bazında kodlar, Bob da rastgele bazlarda ölçüm yapar. Baz uzlaştırmasından sonra kubitlerin yaklaşık yarısı elenmiş anahtarda kalır. Tam bir intercept-resend saldırısında Eve her kubiti rastgele bir bazda ölçer ve sonucu yeniden gönderir. Eve 1/2 olasılıkla yanlış bazı seçer ve bu durumda Bob da 1/2 olasılıkla yanlış biti elde eder. Eve kubitlerin $r$ oranındaki kısmına saldırırsa QBER'e katkısı
+\begin{equation}
+e_{\mathrm{E}} = r/4
+\label{eq:eve}
+\end{equation}
+olur. Breidbart saldırısında~\cite{bennett1992} Eve, Z ile X'in tam ortasındaki bir bazda ölçüm yapar. Böylece aynı QBER'i üretirken her biti 0,75 yerine $\cos^2(\pi/8)\approx 0{,}854$ olasılıkla doğru tahmin eder. Shor--Preskill sınırına göre asimptotik gizli anahtar oranı $R = 1 - 2h(Q)$'dur. Burada $h$ ikili entropidir ve $R$ değeri $Q\approx \%11$'de sıfıra iner~\cite{shor2000}. Uygulamadaki güvenlik konuları~\cite{gisin2002,scarani2009} çalışmalarında incelenmiştir.
+
+\subsection{QKD izlemede makine öğrenmesi}
+Öğrenme tabanlı dedektörlerde ağaç topluluklarıyla birlikte geçici QBER pencereleri~\cite{isha2026}, telemetriye dayalı anomali tespiti ve hibrit kuantum LSTM modelleri~\cite{alkuwari2025} kullanılmıştır. Bu çalışmalar simüle edilmiş verilerde yüksek doğruluk bildirmektedir. Biz ise bu çalışmalardan farklı olarak problemin hangi kısmının öğrenilebilir olduğunu sorduk ve kuantum ile klasik modelleri eşit kaynaklarla karşılaştırdık.
+
+\subsection{Kuantum kernel yöntemleri}
+Kuantum kernel yöntemleri veriyi kuantum durumlarına gömer ve bu durumların örtüşmesini kernel olarak kullanır~\cite{havlicek2019,schuld2019}. Başarımları büyük ölçüde kernel bant genişliğine bağlıdır~\cite{shaydulin2022}. Kernel değerleri kubit sayısıyla üstel olarak yoğunlaşabilir ve bu durumda polinom sayıda ölçümle kestirilemez hale gelir~\cite{thanasilp2024}. Yeterli veriyle eğitilen klasik modeller birçok görevde kuantum modellerle aynı başarıma ulaşabilmektedir~\cite{huang2021}.
+
+\section{Sistem Modeli}
+
+\subsection{Simülasyon}
+BB84 protokolünü Qiskit ve Aer ile simüle ettik~\cite{qiskit}. Her oturumda $n=512$ kubit gönderilmekte ve ortalama 256 bit elenmiş anahtarda kalmaktadır. Intercept-resend saldırısını klasik geri besleme gerektirmeden modelledik: Eve $\theta$ açısı kadar döndürülmüş bir bazda ölçüm yapar, ters döndürme de ölçülen durumu yeniden hazırlar. Z bazı için $\theta=0$, X bazı için $\pi/2$, Breidbart için $\pi/4$ kullandık. Yalnızca Clifford kapılarından oluşan devreleri stabilizer simülatöründe çalıştırdık. Breidbart döndürmeleri veya amplitude damping içeren devreleri ise matrix product state simülatöründe çalıştırdık. Kubitler dolanık olmadığı için bu yöntem verimlidir.
+
+\subsection{Kanal ve dedektör gürültüsü}
+Kuantum kanal, Eve'den sonra $p$ olasılıklı depolarizing gürültü ve $\gamma$ parametreli amplitude damping uygular. Bob'un dedektörü her sonucu $\varepsilon$ olasılıkla ters çevirir. Bu durumda baza bağlı hata oranları
+\begin{align}
+e_{\mathrm{dep}} &= p/2, \\
+e^{Z}_{\mathrm{AD}} &= \gamma/2, \qquad e^{X}_{\mathrm{AD}} = \bigl(1-\sqrt{1-\gamma}\bigr)/2
+\end{align}
+olur. Bağımsız bit çevirme kaynakları $e = e_1 + e_2 - 2e_1e_2$ biçiminde birleşir. Amplitude damping yalnızca $|1\rangle$ durumunu bozduğu için ayırt edici bir iz bırakır: Alice 0 gönderdiğinde Z bazındaki hata sıfır, 1 gönderdiğinde $\gamma$ olur. Her oturumda $p,\gamma\sim\mathcal{U}[0;\,0{,}06]$ ve $\varepsilon\sim\mathcal{U}[0;\,0{,}02]$ değerlerini rastgele seçtik.
+
+\subsection{Oturum akışları}
+Gerçek bir bağlantı art arda oturumlar üretir. 60 oturumluk bir akışta kanal parametreleri, adım büyüklüğü aralıklarının yüzde 4'ü olan ve sınırlarda yansıyan bir rastgele yürüyüşü izler. Akışların yüzde 70'inde Eve 15. ile 45. oturumlar arasında rastgele bir noktada saldırıya başlar ve akışın sonuna kadar etkin kalır. Saldırı türü intercept-resend veya Breidbart, oranı ise $r\in\{0{,}05;\,0{,}1;\,0{,}2\}$'dir.
+
+\subsection{Doğrulama}
+Simülasyonda elde edilen QBER değerleri~\eqref{eq:eve} ifadesi ve gürültü modelleriyle ortalama 0,004 mutlak sapmayla uyumludur. Yapılandırmayı Tablo~\ref{tab:setup}'de özetledik.
+
+\begin{table}[t]
+\centering
+\caption{Simülasyon ve veri yapılandırması}
+\label{tab:setup}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Oturum başına kubit & 512 (ortalama 256 elenmiş bit) \\
+Saldırılar & Z/X I-R, Breidbart, taraflı I-R \\
+Saldırı oranı $r$ & 0,05; 0,1; 0,2; 0,5 \\
+Kanal & $p,\gamma\le 0{,}06$; $\varepsilon\le 0{,}02$ \\
+Eğitim & 960 oturum; 48 akış $\times$ 60 \\
+Ayar (seed 999) & 480 oturum; 16 akış \\
+Test (seed 2026) & 960 oturum; 48 akış \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tespit Yöntemleri}
+
+\subsection{Oturum özellikleri}
+Her oturumdan yalnızca Alice ve Bob'un gözlemleyebileceği büyüklükleri çıkardık. Temel özellik seti (v1), örneklenmiş QBER'i, baz bazında QBER'i, işaretli ve mutlak baz farkını, eleme oranını ve hata dizisi istatistiklerini içerir. Genişletilmiş set (v2) ise bunlara baz ve Alice'in bitine koşullu QBER değerlerini ($Z_0$, $Z_1$, $X_0$, $X_1$), amplitude damping izi olarak $Z_1-Z_0$ farkını, $\tfrac12\bigl(\min(Z_0,Z_1) + \tfrac12(X_0+X_1)\bigr)$ simetrik hata kestirimini, Bob'un baz bazında bit eğilimini ve kayan pencere QBER istatistiklerini ekler.
+
+\subsection{Nedensel bağlam özellikleri ve CUSUM}
+Bir akıştaki $t$. oturum için yalnızca $1,\dots,t-1$ oturumlarını kullandık. $\hat q_t$, son $W=30$ kabul edilmiş oturumun medyan QBER değeri, $n_s$ ise elenmiş anahtar uzunluğu olmak üzere
+\begin{align}
+\Delta_t &= Q_t - \hat q_t, \qquad z_t = \Delta_t / \sigma_t, \\
+\sigma_t^2 &= \hat q_t(1-\hat q_t)/n_s + \widehat{\mathrm{Var}}(Q)/W, \\
+S_t &= \max\bigl(0,\; S_{t-1} + z_t - k\bigr), \quad k = 0{,}5
+\end{align}
+tanımlarını kullandık. Bir oturum yalnızca $z_t < 2{,}5$ olduğunda taban çizgisine kabul edilir. Böylece alarm veren oturumlar taban çizgisini kirletmez. Bu kural hiçbir etiket kullanmaz. Benzer farkları simetrik hata kestirimi ve amplitude damping izi için de hesapladık. $S_t$ tek yönlü CUSUM istatistiğidir~\cite{page1954}. Tek başına ve sabit bir $h$ eşiğiyle kullanıldığında etiketsiz bir dedektör oluşturur.
+
+\subsection{Sınıflandırıcılar}
+Klasik modeller olarak QBER eşiğini, lojistik regresyonu, random forest'ı ve gradient boosting'i kullandık~\cite{sklearn}. Kuantum modeller olarak
+\begin{equation}
+k(\mathbf{x},\mathbf{x}') = \bigl|\langle 0|\,U^\dagger(\mathbf{x}')\,U(\mathbf{x})\,|0\rangle\bigr|^2
+\end{equation}
+fidelity kernel'ine sahip bir kuantum kernel destek vektör makinesi (QSVC) kullandık. Burada $U$, dört kubit üzerinde iki tekrarlı ve doğrusal dolanıklıklı bir ZZ feature map'tir~\cite{havlicek2019}. Ayrıca RealAmplitudes ansatz'ına sahip ve COBYLA ile eğitilen bir varyasyonel kuantum sınıflandırıcı (VQC) kullandık. Girdileri temel bileşen analiziyle (PCA) veya ayar setinde dört özellik seçerek dört boyuta indirdik. Ardından $\beta$ kernel bant genişliği olmak üzere $[0,\beta\pi]$ aralığındaki açılara ölçekledik.
+
+\section{Deney Protokolü}
+
+Adil bir karşılaştırma için (i) her kuantum modeli aynı dört boyutlu girdiyi alan klasik modellerle karşılaştırdık; (ii) QSVC ($\beta$, $C$) ve RBF-SVM ($\gamma$, $C$) hiperparametrelerini ayrı bir ayar setinde, eşit büyüklükte ızgaralarla seçtik ve kenara oturan ızgaraları genişlettik; (iii) VQC 300 örnekle eğitildiği için klasik eşlerini de 300 örnekle raporladık. Tabakalı 5 katlı çapraz doğrulama kullandık. Akış verisinde sızıntıyı önlemek için katları akış düzeyinde oluşturduk. Son olarak tüm modelleri, hiperparametreleri ve eşikleri dondurup farklı bir seed ile üretilmiş ayrı bir test setinde bir kez değerlendirdik. Yüzde 5 yanlış pozitif oranına (FPR) karşılık gelen eşikleri eğitim verisinin katlar dışı skorlarından seçtik. Güven aralıkları 1000 tekrarlı yüzde 95 bootstrap aralıklarıdır. Akış verisinde yeniden örneklemeyi akış düzeyinde yaptık.
+
+\section{Bulgular}
+
+\subsection{Tek oturumun üst sınırı}
+Tablo~\ref{tab:features}'de özellik setlerini lojistik regresyonla karşılaştırdık. Bağımsız oturumlarda v1 ve v2, QBER eşiğine göre iyileşme sağlamıştır (0,804'ten 0,841'e). Kanal parametrelerini de bilen bir sınıflandırıcı (oracle) 0,878'e ulaşmıştır. Şekil~\ref{fig:block} bu farkı açıklamaktadır. Blok 256'dan 4096 kubite büyüdükçe oracle 0,99'a yaklaşırken oturum özellikleri 0,81 civarında doymaktadır.
+
+Bunun nedeni hata modelinden kaynaklanmaktadır. Rastgele bazlı bir intercept-resend saldırısı $Z_0$, $Z_1$, $X_0$ ve $X_1$ değerlerinin her birine aynı $r/4$ hatasını ekler. Depolarizing gürültü de tam olarak aynı biçimde $p/2$ ekler. Ölçülen koşullu hata oranları bunu doğrulamaktadır: $p=0{,}1$ ve $r=0{,}2$ için bu değerlerin tamamı 0,047 ile 0,057 arasındadır. Amplitude damping ise $Z_0=0$ ve $Z_1=0{,}10$ vermektedir. Kanal bilinmeden düşük oranlı bir saldırı biraz daha yüksek bir gürültüden ayrılamaz. Bu sınır istatistiksel değil, bilgi kuramsaldır.
+
+\begin{table}[t]
+\centering
+\caption{Farklı özellik setleriyle lojistik regresyonun çapraz doğrulama ROC-AUC değerleri}
+\label{tab:features}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Veri & Özellik seti & ROC-AUC \\
+\midrule
+Oturumlar & Yalnızca QBER & 0,804 \\
+ & v1 & 0,841 \\
+ & v2 & 0,841 \\
+ & Oracle (kanal biliniyor) & 0,878 \\
+\midrule
+Akışlar & Yalnızca QBER & 0,741 \\
+ & v2 (yalnızca oturum) & 0,781 \\
+ & Yalnızca bağlam & 0,879 \\
+ & v2 ve bağlam & 0,887 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{block_size_tr.pdf}
+\caption{Temiz oturumları düşük oranlı saldırılardan ($r\le 0{,}1$) ayırmada blok boyutuna göre ROC-AUC. Oracle 0,99'a yaklaşırken oturum özellikleri doymaktadır.}
+\label{fig:block}
+\end{figure}
+
+\subsection{Zaman bağlamı}
+Eksik taban çizgisini geçmiş oturumlar sağlamaktadır. Akışlarda bağlam özellikleri AUC değerini 0,781'den 0,887'ye yükseltmiştir (Tablo~\ref{tab:features}). Permütasyon önem analizinde CUSUM istatistiği açık farkla en önemli özellik olmuştur. Şekil~\ref{fig:stream}'de $r=0{,}1$ oranında bir Breidbart saldırısı görülmektedir. Saldırıya uğrayan oturumlar tek tek gürültü içinde gizlenmekte, ancak CUSUM kanıtı biriktirerek saldırı başladıktan üç oturum sonra alarm vermektedir. Saldırı sırasında taban çizgisi donmaktadır, çünkü saldırıya uğrayan oturumlar taban çizgisine kabul edilmemektedir.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{stream_example_tr.pdf}
+\caption{Kanalı yavaşça değişen ve 41. oturumda Breidbart saldırısı ($r=0{,}1$) başlayan bir akış. Üstte oturum QBER değerleri ve nedensel taban çizgisi, altta CUSUM istatistiği.}
+\label{fig:stream}
+\end{figure}
+
+\subsection{Kuantum sınıflandırıcılar}
+Ayar setinde hem QSVC hem de RBF-SVM ızgaralarının en düzgün ucunu tercih etmiştir. QSVC, art arda yapılan iki ızgara genişletmesinde de $\beta\to 0$ ve büyük $C$ değerlerine doğru kaymıştır ($\beta=0{,}01$, $C=1000$). Bu bölgede fidelity kernel düzgün bir klasik kernel'e indirgenir. Bu durum, problemin kuantum yapıdan yararlanmadığını göstermektedir.
+
+Tablo~\ref{tab:quantum}'te çapraz doğrulama karşılaştırması yer almaktadır. QSVC, aynı girdiyi alan klasik eşleriyle aynı başarımı göstermiştir (0,839 ve 0,838). 300 eğitim örneğiyle de veri verimliliği açısından bir üstünlük sağlamamıştır. VQC ise 0,07 ile 0,09 arasında geride kalmıştır. Akışlarda dört bileşenli PCA tüm modelleri 0,887'den 0,806'ya düşürmüştür, çünkü varyansa dayalı izdüşüm CUSUM sinyalini kaybetmektedir. Ayar setinde seçilen dört özellik ($S_t$, simetrik hata kestirimi, $Z_0$ ve $Q_X$) bu kaybı gidermiş, ancak kazanç QSVC'ye (0,892) ve lojistik regresyona (0,891) eşit biçimde yansımıştır.
+
+2 ile 8 kubit arasında yaptığımız ablasyon üstel yoğunlaşmayı göstermektedir~\cite{thanasilp2024}. Sekiz kubitte ve $\beta=1$ değerinde köşegen dışı kernel değerlerinin ortalaması 0,009, varyansı $4\times10^{-4}$'tür ve AUC 0,66'ya düşmektedir. En iyi AUC (yaklaşık 0,83), kubit sayısından bağımsız olarak $\beta\in[0{,}05;\,0{,}1]$ aralığında elde edilmiştir. Bu sonuç~\cite{shaydulin2022} ile uyumludur.
+
+Şekil~\ref{fig:noise} sonlu ölçüm sayısının etkisini göstermektedir. $\beta=0{,}01$ değerinde kernel değerlerinin ortalaması 0,995, standart sapması ise yalnızca 0,005'tir. 4096 ölçümde kestirim hatası (yaklaşık 0,001) bu yayılımın beşte biri kadardır ve AUC 0,839'dan 0,734'e düşmektedir. Kapı başına $p=0{,}003$ olasılıklı yaklaşık kapı gürültüsü eklendiğinde değer 0,641'e iner. Daha büyük bir bant genişliği ($\beta=0{,}25$) 0,24'lük bir yayılıma sahiptir ve gürültüye dayanıklıdır (1024 ölçümde 0,816), ancak klasik referansın (0,838) altında kalmaktadır. Dolayısıyla gürültüsüz simülatörde ayarlanan kernel, donanımda en kırılgan olanıdır.
+
+\begin{table}[t]
+\centering
+\caption{Aynı girdiyle kuantum ve klasik modellerin çapraz doğrulama ROC-AUC değerleri}
+\label{tab:quantum}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Ayar & Klasik & QSVC & VQC \\
+\midrule
+Oturumlar, PCA-4 & 0,838 & 0,839 & 0,769 \\
+Oturumlar, PCA-4, $n=300$ & 0,841 & 0,838 & 0,769 \\
+Akışlar, PCA-4 & 0,806 & 0,806 & 0,705 \\
+Akışlar, seçilmiş 4 özellik & 0,891 & 0,892 & 0,803 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{qsvc_noise_tr.pdf}
+\caption{Farklı kernel bant genişliklerinde ölçüm gürültüsü altında QSVC ROC-AUC değerleri. Gürültüsüz simülatörde ayarlanan kernel ($\beta=0{,}01$) en kırılgan olanıdır.}
+\label{fig:noise}
+\end{figure}
+
+\subsection{Ayrı test seti}
+Tablo~\ref{tab:final}'de test setindeki final sonuçlar yer almaktadır. Sonuçlar çapraz doğrulamayla uyumludur (bağlamlı lojistik regresyon için 0,887 ve 0,883). Bu da ayar ve özellik seçiminin aşırı uyuma yol açmadığını doğrulamaktadır. Eşleştirilmiş bootstrap farkları, oturum özelliklerinin QBER eşiğine üstünlüğü ($+0{,}044$, GA $[0{,}026;\,0{,}064]$) ve bağlamın bağlamsız modele üstünlüğü ($+0{,}110$, GA $[0{,}051;\,0{,}165]$) için anlamlıdır. QSVC ile klasik modeller arasındaki fark (oturumlarda $-0{,}002$, GA $[-0{,}006;\,0{,}001]$; akışlarda $+0{,}007$, GA $[-0{,}008;\,0{,}025]$) ve CUSUM ile denetimli lojistik regresyon arasındaki fark ($+0{,}007$, GA $[-0{,}014;\,0{,}030]$) ise anlamlı değildir.
+
+Şekil~\ref{fig:detection}'te yüzde 5 FPR'deki tespit oranları görülmektedir. Bağlam kullanıldığında $r=0{,}1$ oranındaki saldırılar oturumların yüzde 95--97'sinde tespit edilmektedir. Bağlam kullanılmadığında bu oran yüzde 28--37'dir. $r=0{,}05$ oranındaki saldırılar ise zor olmaya devam etmektedir (yüzde 26--62). Donmuş $h=8$ eşiğiyle çalışan etiketsiz CUSUM, test akışlarının yüzde 8'inde Eve başlamadan yanlış alarm vermiştir. $r=0{,}1$ ve $r=0{,}2$ olan akışların tamamını sırasıyla ortanca 3,5 ve 2 oturumluk gecikmeyle, $r=0{,}05$ olan akışların ise yüzde 60'ını tespit etmiştir.
+
+İki ek analiz tek oturum sınırını doğrulamaktadır. Dört sınıflı saldırı türü sınıflandırıcısı yalnızca 0,44 dengeli doğruluğa (şans düzeyi 0,25) ulaşmış, intercept-resend ile Breidbart'ı birbirine karıştırmıştır. Eve'in bildiği anahtar oranının regresyonu $R^2=0{,}74$ değerine ulaşmıştır, ancak tek başına QBER de $R^2=0{,}74$ vermektedir. Breidbart saldırısının aynı QBER ile elde ettiği ek bilgi gözlemlenebilir verilerde görünmemektedir.
+
+\begin{table}[t]
+\centering
+\caption{Ayrı test seti: \%95 bootstrap GA ile ROC-AUC ve \%5 FPR'de tespit oranı (TPR)}
+\label{tab:final}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & ROC-AUC [\%95 GA] & TPR \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Bağımsız oturumlar}} \\
+QBER eşiği & 0,793 [0,767; 0,820] & 0,44 \\
+LogReg (v2) & 0,838 [0,812; 0,861] & 0,47 \\
+Random forest (v2) & 0,835 [0,809; 0,858] & 0,48 \\
+QSVC (PCA-4) & 0,836 [0,810; 0,859] & 0,46 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Oturum akışları}} \\
+QBER eşiği & 0,727 [0,664; 0,791] & 0,28 \\
+LogReg (bağlamsız) & 0,773 [0,706; 0,840] & 0,32 \\
+LogReg (bağlamlı) & 0,883 [0,807; 0,944] & 0,68 \\
+Random forest (bağlamlı) & 0,891 [0,819; 0,949] & 0,68 \\
+QSVC (seçilmiş 4 özellik) & 0,889 [0,819; 0,949] & 0,71 \\
+CUSUM (etiketsiz) & 0,889 [0,818; 0,951] & 0,62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{detection_tr.pdf}
+\caption{Ayrı test akışlarında saldırı türü ve oranına göre \%5 FPR'deki tespit oranı. Eşikler eğitim verisinde seçilmiştir.}
+\label{fig:detection}
+\end{figure}
+
+\section{Tartışma}
+
+Sonuçlarımız üç ayrı sınırı birbirinden ayırmaktadır. Elenmiş blok uzunluğunun belirlediği istatistiksel sınır, bloklar büyüdükçe gevşer. Rastgele bazlı saldırılar ile depolarizing gürültü arasındaki simetrinin belirlediği bilgi kuramsal sınır ise gevşemez ve yalnızca kanal hakkındaki bilgiyle ortadan kalkar. Pratik sistemler bu bilgiye bağlantının geçmişinde sahiptir ve basit bir CUSUM dedektörü bu bilgiyi etiketli saldırı verisi gerektirmeden çıkarabilmektedir. Etiketli saldırı verisi nadiren bulunduğundan bu sonuç uygulama açısından önemlidir.
+
+Kuantum üstünlüğünün bulunmaması problemin yapısıyla uyumludur. Ayırt edici bilgi birkaç özellikte yer almakta ve bu özelliklerde neredeyse doğrusal bir yapı göstermektedir. Ayarlanan kuantum kernel'in klasik limitine yakınsaması da bunun doğrudan bir göstergesidir. Sonuçlarımız ayrıca kuantum ve klasik modeller karşılaştırılırken girdi bilgisinin eşitlenmesinin zorunlu olduğunu göstermektedir, çünkü kubit bütçesinin gerektirdiği boyut indirgeme sonucu belirleyebilmektedir. Bunun yanı sıra kuantum kernel'ler hedef donanımın gürültüsü altında ayarlanmalıdır.
+
+Çalışmanın sınırlılıkları da bulunmaktadır. Tüm sonuçlar simülasyona dayanmaktadır ve kapı gürültüsünü yaklaşık bir global depolarizing modeliyle temsil ettik. Saldırı ailesi intercept-resend türevleriyle sınırlıdır; foton sayısı ayırma, Truva atı ve dedektör kör etme saldırılarını kapsamamaktadır. 512 kubitlik bloklar kullanımdaki sistemlerin blok boyutlarından çok küçüktür ve 48 test akışı güven aralıklarını yaklaşık $\pm 0{,}07$ genişliğinde bırakmaktadır.
+
+\section{Sonuç}
+
+Bu çalışmada BB84 protokolünde, değişken ve gerçekçi gürültü altında dinleyici tespitini inceledik. Tek bir oturum içinde rastgele bazlı intercept-resend saldırısı depolarizing gürültüden ayırt edilemez ve oturum içi özelliklerle elde edilen ROC-AUC 0,81 civarında doymaktadır. Eksik kanal taban çizgisini geçmiş oturumlar sağlamaktadır. Nedensel bağlam özellikleri ve CUSUM, ayrı bir test setinde ROC-AUC değerini 0,727'den 0,891'e yükseltmiş, etiketsiz CUSUM dedektörü de denetimli modellerle aynı başarımı göstermiştir. Eşit kaynaklı bir protokol altında kuantum kernel sınıflandırıcılar klasik modellerle eşit başarım göstermiş, varyasyonel sınıflandırıcılar ise daha düşük başarım sergilemiştir. Dolayısıyla bu problem için kuantum üstünlüğü gözlemlemedik. Gelecek çalışmalarımızda kuantum donanımında doğrulama yapmayı, saldırı ailesini genişletmeyi ve daha uzun bloklarla çalışmayı planlıyoruz.
+
+\begin{thebibliography}{99}
+
+\bibitem{bb84}
+C.~H. Bennett and G.~Brassard, ``Quantum cryptography: Public key distribution and coin tossing,'' in \emph{Proc. IEEE Int. Conf. Computers, Systems and Signal Processing}, Bangalore, India, 1984, pp. 175--179.
+
+\bibitem{shor2000}
+P.~W. Shor and J.~Preskill, ``Simple proof of security of the BB84 quantum key distribution protocol,'' \emph{Phys. Rev. Lett.}, vol.~85, no.~2, pp. 441--444, 2000.
+
+\bibitem{isha2026}
+Isha, D.~Singh, D.~Kumar, S.~K. Pal, P.~Hambarde, and A.~Shukla, ``Beyond the QBER threshold: A temporal QBER based machine learning framework for multi attack detection in BB84 QKD,'' arXiv:2608.04047, 2026.
+
+\bibitem{alkuwari2025}
+A.~Al-Kuwari, N.~Mohamed, S.~Al-Kuwari, A.~Farouk, and B.~K. Behera, ``Resisting quantum key distribution attacks using quantum machine learning,'' arXiv:2509.14282, 2025.
+
+\bibitem{alkuwari2026}
+A.~Al-Kuwari, S.~Alqrinawi, L.~Al-Amir, A.~Mollazehi, and S.~Al-Kuwari, ``Machine learning techniques for enhancing quantum key distribution,'' arXiv:2603.07384, 2026.
+
+\bibitem{bennett1992}
+C.~H. Bennett, F.~Bessette, G.~Brassard, L.~Salvail, and J.~Smolin, ``Experimental quantum cryptography,'' \emph{J. Cryptology}, vol.~5, no.~1, pp. 3--28, 1992.
+
+\bibitem{gisin2002}
+N.~Gisin, G.~Ribordy, W.~Tittel, and H.~Zbinden, ``Quantum cryptography,'' \emph{Rev. Mod. Phys.}, vol.~74, no.~1, pp. 145--195, 2002.
+
+\bibitem{scarani2009}
+V.~Scarani, H.~Bechmann-Pasquinucci, N.~J. Cerf, M.~Du\v{s}ek, N.~L\"utkenhaus, and M.~Peev, ``The security of practical quantum key distribution,'' \emph{Rev. Mod. Phys.}, vol.~81, no.~3, pp. 1301--1350, 2009.
+
+\bibitem{havlicek2019}
+V.~Havl\'{\i}\v{c}ek, A.~D. C\'orcoles, K.~Temme, A.~W. Harrow, A.~Kandala, J.~M. Chow, and J.~M. Gambetta, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol.~567, pp. 209--212, 2019.
+
+\bibitem{schuld2019}
+M.~Schuld and N.~Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol.~122, no.~4, p. 040504, 2019.
+
+\bibitem{shaydulin2022}
+R.~Shaydulin and S.~M. Wild, ``Importance of kernel bandwidth in quantum machine learning,'' \emph{Phys. Rev. A}, vol.~106, no.~4, 2022.
+
+\bibitem{thanasilp2024}
+S.~Thanasilp, S.~Wang, M.~Cerezo, and Z.~Holmes, ``Exponential concentration in quantum kernel methods,'' \emph{Nature Communications}, vol.~15, 2024, doi:10.1038/s41467-024-49287-w.
+
+\bibitem{huang2021}
+H.-Y. Huang, M.~Broughton, M.~Mohseni, R.~Babbush, S.~Boixo, H.~Neven, and J.~R. McClean, ``Power of data in quantum machine learning,'' \emph{Nature Communications}, vol.~12, p. 2631, 2021.
+
+\bibitem{qiskit}
+A.~Javadi-Abhari \emph{et~al.}, ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024.
+
+\bibitem{page1954}
+E.~S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol.~41, no.~1/2, pp. 100--115, 1954.
+
+\bibitem{sklearn}
+F.~Pedregosa \emph{et~al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, pp. 2825--2830, 2011.
+
+\end{thebibliography}
+
+\end{document}

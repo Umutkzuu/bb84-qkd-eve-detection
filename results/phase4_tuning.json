@@ -1,0 +1,552 @@
+{
+  "sessions": {
+    "qsvc": {
+      "best_params": {
+        "C": 1000.0,
+        "bandwidth": 0.01
+      },
+      "best_auc_tuning_set": 0.8558,
+      "grid": [
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.05}",
+          "mean_test_score": 0.7491,
+          "std_test_score": 0.0604
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.1}",
+          "mean_test_score": 0.7815,
+          "std_test_score": 0.0526
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.25}",
+          "mean_test_score": 0.7739,
+          "std_test_score": 0.0467
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.5}",
+          "mean_test_score": 0.6962,
+          "std_test_score": 0.0583
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 1.0}",
+          "mean_test_score": 0.681,
+          "std_test_score": 0.0394
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8131,
+          "std_test_score": 0.0453
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.1}",
+          "mean_test_score": 0.8224,
+          "std_test_score": 0.0338
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.25}",
+          "mean_test_score": 0.831,
+          "std_test_score": 0.0409
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.5}",
+          "mean_test_score": 0.7667,
+          "std_test_score": 0.0239
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 1.0}",
+          "mean_test_score": 0.6934,
+          "std_test_score": 0.0229
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8497,
+          "std_test_score": 0.0295
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.1}",
+          "mean_test_score": 0.8467,
+          "std_test_score": 0.0281
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.25}",
+          "mean_test_score": 0.8081,
+          "std_test_score": 0.0388
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.5}",
+          "mean_test_score": 0.7573,
+          "std_test_score": 0.0185
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 1.0}",
+          "mean_test_score": 0.6609,
+          "std_test_score": 0.0329
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8127,
+          "std_test_score": 0.0456
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8351,
+          "std_test_score": 0.033
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8497,
+          "std_test_score": 0.0295
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8464,
+          "std_test_score": 0.0265
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8531,
+          "std_test_score": 0.0267
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8548,
+          "std_test_score": 0.0305
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8558,
+          "std_test_score": 0.0288
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8547,
+          "std_test_score": 0.0306
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8519,
+          "std_test_score": 0.031
+        }
+      ]
+    },
+    "rbf_svm": {
+      "best_params": {
+        "svc__C": 0.1,
+        "svc__gamma": 0.01
+      },
+      "best_auc_tuning_set": 0.8574,
+      "grid": [
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8574,
+          "std_test_score": 0.028
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.8515,
+          "std_test_score": 0.0282
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.8376,
+          "std_test_score": 0.028
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.8185,
+          "std_test_score": 0.0294
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.7712,
+          "std_test_score": 0.0334
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8533,
+          "std_test_score": 0.0313
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.848,
+          "std_test_score": 0.0349
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.8276,
+          "std_test_score": 0.0326
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.7964,
+          "std_test_score": 0.0381
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.7485,
+          "std_test_score": 0.0415
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8455,
+          "std_test_score": 0.0367
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.8325,
+          "std_test_score": 0.0333
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.7885,
+          "std_test_score": 0.0367
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.7354,
+          "std_test_score": 0.0416
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.6817,
+          "std_test_score": 0.0666
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8571,
+          "std_test_score": 0.0259
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.8569,
+          "std_test_score": 0.0257
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.8568,
+          "std_test_score": 0.0259
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.856,
+          "std_test_score": 0.0266
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8571,
+          "std_test_score": 0.0259
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.8569,
+          "std_test_score": 0.0257
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.8557,
+          "std_test_score": 0.0275
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8574,
+          "std_test_score": 0.028
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8561,
+          "std_test_score": 0.0272
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.857,
+          "std_test_score": 0.0291
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.8549,
+          "std_test_score": 0.0311
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8533,
+          "std_test_score": 0.0313
+        }
+      ]
+    }
+  },
+  "streams": {
+    "qsvc": {
+      "best_params": {
+        "C": 1000.0,
+        "bandwidth": 0.01
+      },
+      "best_auc_tuning_set": 0.8602,
+      "grid": [
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.05}",
+          "mean_test_score": 0.844,
+          "std_test_score": 0.1171
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.1}",
+          "mean_test_score": 0.8324,
+          "std_test_score": 0.1154
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.25}",
+          "mean_test_score": 0.8214,
+          "std_test_score": 0.1117
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 0.5}",
+          "mean_test_score": 0.8095,
+          "std_test_score": 0.1327
+        },
+        {
+          "params": "{'C': 0.1, 'bandwidth': 1.0}",
+          "mean_test_score": 0.6815,
+          "std_test_score": 0.1035
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8468,
+          "std_test_score": 0.1152
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.1}",
+          "mean_test_score": 0.8487,
+          "std_test_score": 0.1101
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.25}",
+          "mean_test_score": 0.8318,
+          "std_test_score": 0.1166
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 0.5}",
+          "mean_test_score": 0.8182,
+          "std_test_score": 0.1241
+        },
+        {
+          "params": "{'C': 1.0, 'bandwidth': 1.0}",
+          "mean_test_score": 0.6831,
+          "std_test_score": 0.1025
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8584,
+          "std_test_score": 0.1129
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.1}",
+          "mean_test_score": 0.8499,
+          "std_test_score": 0.1104
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.25}",
+          "mean_test_score": 0.8214,
+          "std_test_score": 0.1283
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.5}",
+          "mean_test_score": 0.8023,
+          "std_test_score": 0.1265
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 1.0}",
+          "mean_test_score": 0.6517,
+          "std_test_score": 0.0956
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8405,
+          "std_test_score": 0.1182
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8513,
+          "std_test_score": 0.1149
+        },
+        {
+          "params": "{'C': 10.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8584,
+          "std_test_score": 0.1129
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8562,
+          "std_test_score": 0.1137
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8593,
+          "std_test_score": 0.1117
+        },
+        {
+          "params": "{'C': 100.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8563,
+          "std_test_score": 0.115
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.01}",
+          "mean_test_score": 0.8602,
+          "std_test_score": 0.1107
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.02}",
+          "mean_test_score": 0.8585,
+          "std_test_score": 0.1124
+        },
+        {
+          "params": "{'C': 1000.0, 'bandwidth': 0.05}",
+          "mean_test_score": 0.8417,
+          "std_test_score": 0.124
+        }
+      ]
+    },
+    "rbf_svm": {
+      "best_params": {
+        "svc__C": 0.1,
+        "svc__gamma": 0.003
+      },
+      "best_auc_tuning_set": 0.8632,
+      "grid": [
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.858,
+          "std_test_score": 0.1071
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.8396,
+          "std_test_score": 0.1064
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.8351,
+          "std_test_score": 0.112
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.8222,
+          "std_test_score": 0.1229
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.8076,
+          "std_test_score": 0.1033
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8446,
+          "std_test_score": 0.1098
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.8196,
+          "std_test_score": 0.1263
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.8262,
+          "std_test_score": 0.1376
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.8127,
+          "std_test_score": 0.1288
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.8057,
+          "std_test_score": 0.1051
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.816,
+          "std_test_score": 0.1279
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.03}",
+          "mean_test_score": 0.8203,
+          "std_test_score": 0.1409
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.1}",
+          "mean_test_score": 0.7982,
+          "std_test_score": 0.129
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 0.3}",
+          "mean_test_score": 0.7981,
+          "std_test_score": 0.0902
+        },
+        {
+          "params": "{'svc__C': 10.0, 'svc__gamma': 1.0}",
+          "mean_test_score": 0.7597,
+          "std_test_score": 0.0848
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8625,
+          "std_test_score": 0.1084
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.8628,
+          "std_test_score": 0.1084
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.863,
+          "std_test_score": 0.1081
+        },
+        {
+          "params": "{'svc__C': 0.01, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8578,
+          "std_test_score": 0.1074
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8628,
+          "std_test_score": 0.1084
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.8628,
+          "std_test_score": 0.1082
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.8632,
+          "std_test_score": 0.1079
+        },
+        {
+          "params": "{'svc__C': 0.1, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.858,
+          "std_test_score": 0.1071
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.0003}",
+          "mean_test_score": 0.8626,
+          "std_test_score": 0.1087
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.001}",
+          "mean_test_score": 0.8628,
+          "std_test_score": 0.109
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.003}",
+          "mean_test_score": 0.8625,
+          "std_test_score": 0.1094
+        },
+        {
+          "params": "{'svc__C': 1.0, 'svc__gamma': 0.01}",
+          "mean_test_score": 0.8446,
+          "std_test_score": 0.1098
+        }
+      ]
+    }
+  }
+}

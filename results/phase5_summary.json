@@ -1,0 +1,271 @@
+{
+  "sessions": [
+    {
+      "model": "QBER eşiği",
+      "roc_auc": 0.7933,
+      "accuracy": 0.7052,
+      "bal_acc": 0.7052,
+      "f1": 0.6914,
+      "tpr_at_fpr5": 0.4417,
+      "fpr_realized": 0.0562,
+      "thr_fpr5": 0.0221,
+      "fit_s": 0.0014,
+      "predict_ms_per_session": 0.0001,
+      "auc_ci_low": 0.7672,
+      "auc_ci_high": 0.8196
+    },
+    {
+      "model": "LogReg (v2)",
+      "roc_auc": 0.8376,
+      "accuracy": 0.7552,
+      "bal_acc": 0.7552,
+      "f1": 0.7454,
+      "tpr_at_fpr5": 0.4708,
+      "fpr_realized": 0.0312,
+      "thr_fpr5": 0.7725,
+      "fit_s": 0.0348,
+      "predict_ms_per_session": 0.0019,
+      "auc_ci_low": 0.8123,
+      "auc_ci_high": 0.8608
+    },
+    {
+      "model": "Random Forest (v2)",
+      "roc_auc": 0.8346,
+      "accuracy": 0.7542,
+      "bal_acc": 0.7542,
+      "f1": 0.7505,
+      "tpr_at_fpr5": 0.4792,
+      "fpr_realized": 0.0312,
+      "thr_fpr5": 0.7596,
+      "fit_s": 0.6309,
+      "predict_ms_per_session": 0.0786,
+      "auc_ci_low": 0.8088,
+      "auc_ci_high": 0.8581
+    },
+    {
+      "model": "Gradient Boosting (v2)",
+      "roc_auc": 0.8111,
+      "accuracy": 0.7323,
+      "bal_acc": 0.7323,
+      "f1": 0.7292,
+      "tpr_at_fpr5": 0.3854,
+      "fpr_realized": 0.0188,
+      "thr_fpr5": 0.9863,
+      "fit_s": 0.7364,
+      "predict_ms_per_session": 0.0136,
+      "auc_ci_low": 0.7838,
+      "auc_ci_high": 0.8373
+    },
+    {
+      "model": "LogReg (PCA-4)",
+      "roc_auc": 0.8384,
+      "accuracy": 0.7562,
+      "bal_acc": 0.7562,
+      "f1": 0.7478,
+      "tpr_at_fpr5": 0.4625,
+      "fpr_realized": 0.0417,
+      "thr_fpr5": 0.7539,
+      "fit_s": 0.0082,
+      "predict_ms_per_session": 0.0015,
+      "auc_ci_low": 0.8125,
+      "auc_ci_high": 0.8615
+    },
+    {
+      "model": "QSVC (PCA-4, 4 qubit)",
+      "roc_auc": 0.8362,
+      "accuracy": 0.7521,
+      "bal_acc": 0.7521,
+      "f1": 0.735,
+      "tpr_at_fpr5": 0.4625,
+      "fpr_realized": 0.0417,
+      "thr_fpr5": 0.8063,
+      "fit_s": 3.683,
+      "predict_ms_per_session": 3.4206,
+      "auc_ci_low": 0.8104,
+      "auc_ci_high": 0.8586
+    }
+  ],
+  "streams": [
+    {
+      "model": "QBER eşiği",
+      "roc_auc": 0.727,
+      "accuracy": 0.716,
+      "bal_acc": 0.6299,
+      "f1": 0.4633,
+      "tpr_at_fpr5": 0.2841,
+      "fpr_realized": 0.0611,
+      "thr_fpr5": 0.0057,
+      "fit_s": 0.0034,
+      "predict_ms_per_session": 0.0001,
+      "auc_ci_low": 0.6644,
+      "auc_ci_high": 0.7909
+    },
+    {
+      "model": "LogReg (v2, bağlamsız)",
+      "roc_auc": 0.7732,
+      "accuracy": 0.7431,
+      "bal_acc": 0.6714,
+      "f1": 0.5421,
+      "tpr_at_fpr5": 0.3157,
+      "fpr_realized": 0.0516,
+      "thr_fpr5": 0.6024,
+      "fit_s": 0.0119,
+      "predict_ms_per_session": 0.0005,
+      "auc_ci_low": 0.7057,
+      "auc_ci_high": 0.84
+    },
+    {
+      "model": "LogReg (v2 + bağlam)",
+      "roc_auc": 0.8829,
+      "accuracy": 0.8611,
+      "bal_acc": 0.8069,
+      "f1": 0.7576,
+      "tpr_at_fpr5": 0.6762,
+      "fpr_realized": 0.0395,
+      "thr_fpr5": 0.434,
+      "fit_s": 0.0138,
+      "predict_ms_per_session": 0.0005,
+      "auc_ci_low": 0.8065,
+      "auc_ci_high": 0.9439
+    },
+    {
+      "model": "Random Forest (v2 + bağlam)",
+      "roc_auc": 0.8914,
+      "accuracy": 0.8601,
+      "bal_acc": 0.8137,
+      "f1": 0.765,
+      "tpr_at_fpr5": 0.6843,
+      "fpr_realized": 0.0458,
+      "thr_fpr5": 0.4723,
+      "fit_s": 1.1714,
+      "predict_ms_per_session": 0.0261,
+      "auc_ci_low": 0.8188,
+      "auc_ci_high": 0.9494
+    },
+    {
+      "model": "QSVC (seçilmiş 4, 4 qubit)",
+      "roc_auc": 0.8895,
+      "accuracy": 0.8562,
+      "bal_acc": 0.7981,
+      "f1": 0.7448,
+      "tpr_at_fpr5": 0.7128,
+      "fpr_realized": 0.0479,
+      "thr_fpr5": -0.4393,
+      "fit_s": 26.761,
+      "predict_ms_per_session": 10.1519,
+      "auc_ci_low": 0.8195,
+      "auc_ci_high": 0.949
+    },
+    {
+      "model": "CUSUM (etiketsiz)",
+      "roc_auc": 0.8894,
+      "accuracy": 0.8597,
+      "bal_acc": 0.8009,
+      "f1": 0.7497,
+      "tpr_at_fpr5": 0.6161,
+      "fpr_realized": 0.0142,
+      "thr_fpr5": 8.0,
+      "fit_s": 0.0,
+      "predict_ms_per_session": 0.0,
+      "auc_ci_low": 0.8184,
+      "auc_ci_high": 0.9511
+    }
+  ],
+  "paired_diffs": [
+    {
+      "a": "LogReg (v2)",
+      "b": "QBER eşiği",
+      "mean_diff": 0.0444,
+      "ci_low": 0.0261,
+      "ci_high": 0.0638,
+      "p_a_le_b": 0.0
+    },
+    {
+      "a": "QSVC (PCA-4, 4 qubit)",
+      "b": "LogReg (PCA-4)",
+      "mean_diff": -0.0023,
+      "ci_low": -0.0059,
+      "ci_high": 0.0013,
+      "p_a_le_b": 0.889
+    },
+    {
+      "a": "LogReg (v2 + bağlam)",
+      "b": "LogReg (v2, bağlamsız)",
+      "mean_diff": 0.11,
+      "ci_low": 0.0505,
+      "ci_high": 0.1652,
+      "p_a_le_b": 0.0
+    },
+    {
+      "a": "QSVC (seçilmiş 4, 4 qubit)",
+      "b": "LogReg (v2 + bağlam)",
+      "mean_diff": 0.0068,
+      "ci_low": -0.0083,
+      "ci_high": 0.0245,
+      "p_a_le_b": 0.199
+    },
+    {
+      "a": "CUSUM (etiketsiz)",
+      "b": "LogReg (v2 + bağlam)",
+      "mean_diff": 0.0073,
+      "ci_low": -0.0136,
+      "ci_high": 0.0297,
+      "p_a_le_b": 0.248
+    },
+    {
+      "a": "LogReg (v2 + bağlam)",
+      "b": "QBER eşiği",
+      "mean_diff": 0.156,
+      "ci_low": 0.0965,
+      "ci_high": 0.2113,
+      "p_a_le_b": 0.0
+    }
+  ],
+  "cusum_test": [
+    {
+      "h": 5,
+      "false_alarm_rate": 0.208,
+      "detected_r0.05": 0.692,
+      "median_delay_r0.05": 3.0,
+      "detected_r0.1": 1.0,
+      "median_delay_r0.1": 2.5,
+      "detected_r0.2": 1.0,
+      "median_delay_r0.2": 1.0
+    },
+    {
+      "h": 8,
+      "false_alarm_rate": 0.083,
+      "detected_r0.05": 0.6,
+      "median_delay_r0.05": 5.0,
+      "detected_r0.1": 1.0,
+      "median_delay_r0.1": 3.5,
+      "detected_r0.2": 1.0,
+      "median_delay_r0.2": 2.0
+    },
+    {
+      "h": 12,
+      "false_alarm_rate": 0.021,
+      "detected_r0.05": 0.375,
+      "median_delay_r0.05": 6.5,
+      "detected_r0.1": 1.0,
+      "median_delay_r0.1": 6.0,
+      "detected_r0.2": 1.0,
+      "median_delay_r0.2": 3.0
+    }
+  ],
+  "multiclass_bal_acc": 0.4398,
+  "leak_regression": {
+    "Ridge": {
+      "r2": 0.7444,
+      "mae": 0.0403
+    },
+    "Gradient Boosting": {
+      "r2": 0.743,
+      "mae": 0.0387
+    },
+    "Sadece QBER (doğrusal)": {
+      "r2": 0.7363,
+      "mae": 0.041
+    }
+  }
+}

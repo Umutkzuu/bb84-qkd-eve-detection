@@ -1,0 +1,43 @@
+model,attack_type,rate,n,tpr
+QBER eşiği,breidbart,0.05,189,0.10052910052910052
+QBER eşiği,breidbart,0.1,134,0.2835820895522388
+QBER eşiği,breidbart,0.2,145,0.6137931034482759
+QBER eşiği,intercept_resend,0.05,334,0.11077844311377245
+QBER eşiği,intercept_resend,0.1,63,0.2857142857142857
+QBER eşiği,intercept_resend,0.2,117,0.6666666666666666
+QBER eşiği,none,0.0,1898,0.06111696522655427
+"LogReg (v2, bağlamsız)",breidbart,0.05,189,0.07407407407407407
+"LogReg (v2, bağlamsız)",breidbart,0.1,134,0.3656716417910448
+"LogReg (v2, bağlamsız)",breidbart,0.2,145,0.696551724137931
+"LogReg (v2, bağlamsız)",intercept_resend,0.05,334,0.11676646706586827
+"LogReg (v2, bağlamsız)",intercept_resend,0.1,63,0.3333333333333333
+"LogReg (v2, bağlamsız)",intercept_resend,0.2,117,0.7350427350427351
+"LogReg (v2, bağlamsız)",none,0.0,1898,0.051633298208640675
+LogReg (v2 + bağlam),breidbart,0.05,189,0.5767195767195767
+LogReg (v2 + bağlam),breidbart,0.1,134,0.9477611940298507
+LogReg (v2 + bağlam),breidbart,0.2,145,0.9862068965517241
+LogReg (v2 + bağlam),intercept_resend,0.05,334,0.3203592814371258
+LogReg (v2 + bağlam),intercept_resend,0.1,63,0.9682539682539683
+LogReg (v2 + bağlam),intercept_resend,0.2,117,1.0
+LogReg (v2 + bağlam),none,0.0,1898,0.03951527924130664
+Random Forest (v2 + bağlam),breidbart,0.05,189,0.5608465608465608
+Random Forest (v2 + bağlam),breidbart,0.1,134,0.9402985074626866
+Random Forest (v2 + bağlam),breidbart,0.2,145,0.993103448275862
+Random Forest (v2 + bağlam),intercept_resend,0.05,334,0.3562874251497006
+Random Forest (v2 + bağlam),intercept_resend,0.1,63,0.9523809523809523
+Random Forest (v2 + bağlam),intercept_resend,0.2,117,1.0
+Random Forest (v2 + bağlam),none,0.0,1898,0.0458377239199157
+"QSVC (seçilmiş 4, 4 qubit)",breidbart,0.05,189,0.6190476190476191
+"QSVC (seçilmiş 4, 4 qubit)",breidbart,0.1,134,0.9552238805970149
+"QSVC (seçilmiş 4, 4 qubit)",breidbart,0.2,145,0.9724137931034482
+"QSVC (seçilmiş 4, 4 qubit)",intercept_resend,0.05,334,0.41317365269461076
+"QSVC (seçilmiş 4, 4 qubit)",intercept_resend,0.1,63,0.9365079365079365
+"QSVC (seçilmiş 4, 4 qubit)",intercept_resend,0.2,117,1.0
+"QSVC (seçilmiş 4, 4 qubit)",none,0.0,1898,0.04794520547945205
+CUSUM (etiketsiz),breidbart,0.05,189,0.5079365079365079
+CUSUM (etiketsiz),breidbart,0.1,134,0.8955223880597015
+CUSUM (etiketsiz),breidbart,0.2,145,0.9448275862068966
+CUSUM (etiketsiz),intercept_resend,0.05,334,0.26047904191616766
+CUSUM (etiketsiz),intercept_resend,0.1,63,0.8888888888888888
+CUSUM (etiketsiz),intercept_resend,0.2,117,0.9316239316239316
+CUSUM (etiketsiz),none,0.0,1898,0.01422550052687039

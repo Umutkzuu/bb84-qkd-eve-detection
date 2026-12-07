@@ -1,0 +1,55 @@
+model,attack_type,rate,n,tpr
+QBER eşiği,biased_intercept_resend,0.1,60,0.4166666666666667
+QBER eşiği,breidbart,0.05,60,0.18333333333333332
+QBER eşiği,breidbart,0.1,60,0.23333333333333334
+QBER eşiği,breidbart,0.2,60,0.6666666666666666
+QBER eşiği,intercept_resend,0.05,60,0.13333333333333333
+QBER eşiği,intercept_resend,0.1,60,0.25
+QBER eşiği,intercept_resend,0.2,60,0.6666666666666666
+QBER eşiği,intercept_resend,0.5,60,0.9833333333333333
+QBER eşiği,none,0.0,480,0.05625
+LogReg (v2),biased_intercept_resend,0.1,60,0.48333333333333334
+LogReg (v2),breidbart,0.05,60,0.18333333333333332
+LogReg (v2),breidbart,0.1,60,0.23333333333333334
+LogReg (v2),breidbart,0.2,60,0.7833333333333333
+LogReg (v2),intercept_resend,0.05,60,0.06666666666666667
+LogReg (v2),intercept_resend,0.1,60,0.3
+LogReg (v2),intercept_resend,0.2,60,0.7166666666666667
+LogReg (v2),intercept_resend,0.5,60,1.0
+LogReg (v2),none,0.0,480,0.03125
+Random Forest (v2),biased_intercept_resend,0.1,60,0.5166666666666667
+Random Forest (v2),breidbart,0.05,60,0.16666666666666666
+Random Forest (v2),breidbart,0.1,60,0.25
+Random Forest (v2),breidbart,0.2,60,0.8
+Random Forest (v2),intercept_resend,0.05,60,0.1
+Random Forest (v2),intercept_resend,0.1,60,0.3
+Random Forest (v2),intercept_resend,0.2,60,0.7
+Random Forest (v2),intercept_resend,0.5,60,1.0
+Random Forest (v2),none,0.0,480,0.03125
+Gradient Boosting (v2),biased_intercept_resend,0.1,60,0.3333333333333333
+Gradient Boosting (v2),breidbart,0.05,60,0.11666666666666667
+Gradient Boosting (v2),breidbart,0.1,60,0.18333333333333332
+Gradient Boosting (v2),breidbart,0.2,60,0.6666666666666666
+Gradient Boosting (v2),intercept_resend,0.05,60,0.03333333333333333
+Gradient Boosting (v2),intercept_resend,0.1,60,0.18333333333333332
+Gradient Boosting (v2),intercept_resend,0.2,60,0.5833333333333334
+Gradient Boosting (v2),intercept_resend,0.5,60,0.9833333333333333
+Gradient Boosting (v2),none,0.0,480,0.01875
+LogReg (PCA-4),biased_intercept_resend,0.1,60,0.4
+LogReg (PCA-4),breidbart,0.05,60,0.18333333333333332
+LogReg (PCA-4),breidbart,0.1,60,0.2833333333333333
+LogReg (PCA-4),breidbart,0.2,60,0.75
+LogReg (PCA-4),intercept_resend,0.05,60,0.11666666666666667
+LogReg (PCA-4),intercept_resend,0.1,60,0.26666666666666666
+LogReg (PCA-4),intercept_resend,0.2,60,0.7
+LogReg (PCA-4),intercept_resend,0.5,60,1.0
+LogReg (PCA-4),none,0.0,480,0.041666666666666664
+"QSVC (PCA-4, 4 qubit)",biased_intercept_resend,0.1,60,0.4166666666666667
+"QSVC (PCA-4, 4 qubit)",breidbart,0.05,60,0.18333333333333332
+"QSVC (PCA-4, 4 qubit)",breidbart,0.1,60,0.26666666666666666
+"QSVC (PCA-4, 4 qubit)",breidbart,0.2,60,0.7333333333333333
+"QSVC (PCA-4, 4 qubit)",intercept_resend,0.05,60,0.13333333333333333
+"QSVC (PCA-4, 4 qubit)",intercept_resend,0.1,60,0.25
+"QSVC (PCA-4, 4 qubit)",intercept_resend,0.2,60,0.7166666666666667
+"QSVC (PCA-4, 4 qubit)",intercept_resend,0.5,60,1.0
+"QSVC (PCA-4, 4 qubit)",none,0.0,480,0.041666666666666664

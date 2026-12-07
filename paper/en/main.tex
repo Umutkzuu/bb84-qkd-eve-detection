@@ -1,0 +1,298 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\graphicspath{{../figures/}}
+
+\begin{document}
+
+\title{Eavesdropper Detection in BB84 Quantum Key Distribution:\\
+A Fair Comparison of Classical and Quantum Machine Learning under Drifting Channels}
+
+\author{\IEEEauthorblockN{Umut Kuzu}}
+
+\maketitle
+
+\begin{abstract}
+In BB84 quantum key distribution, eavesdropping is conventionally detected by comparing the quantum bit error rate (QBER) with a fixed threshold. A low-rate intercept-resend attack, however, adds an error that is easily hidden by channel noise. We study whether machine learning can close this gap and whether quantum machine learning offers any advantage. We simulate BB84 with Qiskit under depolarizing, amplitude-damping and readout noise whose parameters change from session to session, and we evaluate intercept-resend, Breidbart and basis-biased attacks. We show that, within a single session, a Z/X intercept-resend attack is statistically indistinguishable from depolarizing noise: session-level features saturate near an ROC-AUC of 0.81 even for 4096-qubit blocks, whereas a classifier that knows the channel reaches 0.99. The missing information is the channel baseline, which past sessions provide. Causal context features and a cumulative-sum (CUSUM) statistic raise the ROC-AUC on a held-out test set from 0.727 (QBER threshold) to 0.891, and an unsupervised CUSUM detector performs on par with supervised models (0.889). Under a protocol that equalizes input information, tuning budget and training data, a quantum kernel support vector machine matches classical models and a variational quantum classifier falls behind. The tuned quantum kernel lies in a regime where it reduces to a classical kernel, and a kernel tuned on a noiseless simulator degrades sharply under shot noise. We observe no quantum advantage for this task.
+\end{abstract}
+
+\begin{IEEEkeywords}
+quantum key distribution, BB84, eavesdropping detection, anomaly detection, CUSUM, quantum machine learning, quantum kernel methods
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Quantum key distribution (QKD) allows two parties to establish a shared secret key whose security rests on physical principles rather than computational hardness. In the BB84 protocol~\cite{bb84}, any measurement by an eavesdropper (Eve) disturbs the transmitted states and raises the quantum bit error rate (QBER). The legitimate parties estimate the QBER on a disclosed subset of the sifted key and abort the session if it exceeds a threshold of about 11\%, the point at which the asymptotic secret key rate of BB84 drops to zero~\cite{shor2000}.
+
+In practice the channel is noisy irrespective of Eve. An adversary who attacks only a small fraction of the qubits adds an error that is comparable to the statistical fluctuation of the QBER and to its variation across sessions. Such an attack stays below any reasonable threshold while still leaking key material. Recent work has applied machine learning to this problem, using temporal QBER features~\cite{isha2026} or hybrid quantum--classical recurrent networks~\cite{alkuwari2025}, and surveys report a growing interest in learning-based QKD monitoring~\cite{alkuwari2026}. Two questions, however, remain open. First, what limits detection performance in principle, and how much can better features recover? Second, does quantum machine learning offer any advantage when it is compared with classical models under equal conditions?
+
+We address both questions with a simulation study. Our contributions are as follows:
+\begin{itemize}
+\item We show analytically and empirically that a Z/X intercept-resend attack and depolarizing noise produce identical error statistics within a BB84 session. Session-level features therefore face an information-theoretic ceiling that larger blocks do not remove, whereas knowledge of the channel removes it.
+\item We show that the channel baseline can be estimated from past sessions. Causal context features and a CUSUM statistic yield a significant improvement of 0.110 in ROC-AUC, and an unsupervised CUSUM detector matches supervised classifiers.
+\item We compare quantum kernel and variational classifiers with classical baselines under a protocol that equalizes input information, tuning budget and training data, and we evaluate on a held-out test set. We find no quantum advantage, and we identify two practical pitfalls: the qubit budget acts as a feature bottleneck, and tuning on a noiseless simulator selects kernels that are fragile under shot noise.
+\end{itemize}
+
+\section{Background and Related Work}
+
+\subsection{BB84 and its error budget}
+In BB84, Alice encodes random bits in randomly chosen Z or X bases and Bob measures in random bases. After basis reconciliation, about half of the qubits remain in the sifted key. In a full intercept-resend attack Eve measures each qubit in a random basis and resends the result. She chooses the wrong basis with probability $1/2$, and Bob then obtains the wrong bit with probability $1/2$. If Eve attacks a fraction $r$ of the qubits, she contributes
+\begin{equation}
+e_{\mathrm{E}} = r/4 .
+\label{eq:eve}
+\end{equation}
+In the Breidbart attack~\cite{bennett1992} Eve measures in a basis halfway between Z and X. She guesses each bit correctly with probability $\cos^2(\pi/8)\approx 0.854$ instead of $0.75$, while she induces the same QBER. The Shor--Preskill bound gives the asymptotic secret key rate $R = 1 - 2h(Q)$, where $h$ is the binary entropy, and $R$ vanishes at $Q\approx 11\%$~\cite{shor2000}. Practical security aspects are reviewed in~\cite{gisin2002,scarani2009}.
+
+\subsection{Machine learning for QKD monitoring}
+Learning-based detectors have used temporal QBER windows with tree ensembles~\cite{isha2026}, telemetry-based anomaly detection, and hybrid quantum LSTM models~\cite{alkuwari2025}. These studies report high accuracies on simulated data. In contrast to them, we ask which part of the problem is learnable at all, and we compare quantum and classical models with matched resources.
+
+\subsection{Quantum kernel methods}
+Quantum kernel methods embed data into quantum states and use their overlaps as a kernel~\cite{havlicek2019,schuld2019}. Their performance depends strongly on the kernel bandwidth~\cite{shaydulin2022}. Kernel values can also concentrate exponentially with the number of qubits, which makes them impossible to estimate with a polynomial number of measurements~\cite{thanasilp2024}. Classical models trained on enough data can match quantum models on many tasks~\cite{huang2021}.
+
+\section{System Model}
+
+\subsection{Simulation}
+We simulate BB84 with Qiskit and Aer~\cite{qiskit}. Each session sends $n=512$ qubits, which leaves about 256 sifted bits. We model the intercept-resend attack without classical feed-forward: Eve measures in a basis rotated by an angle $\theta$ and the inverse rotation re-prepares the measured state. The angle is $\theta=0$ for Z, $\pi/2$ for X and $\pi/4$ for Breidbart. Clifford-only circuits run on the stabilizer simulator. Circuits that contain Breidbart rotations or amplitude damping run on the matrix-product-state simulator, which is efficient because the qubits are not entangled.
+
+\subsection{Channel and detector noise}
+The quantum channel applies depolarizing noise with probability $p$ and amplitude damping with parameter $\gamma$ after Eve. Bob's detector flips each outcome with probability $\varepsilon$. The resulting basis-dependent error rates are
+\begin{align}
+e_{\mathrm{dep}} &= p/2, \\
+e^{Z}_{\mathrm{AD}} &= \gamma/2, \qquad e^{X}_{\mathrm{AD}} = \bigl(1-\sqrt{1-\gamma}\bigr)/2 ,
+\end{align}
+and independent flip sources combine as $e = e_1 + e_2 - 2e_1e_2$. Amplitude damping corrupts only $|1\rangle$, so it leaves a distinct fingerprint: the Z-basis error is zero when Alice sends 0 and $\gamma$ when she sends 1. In each session we draw $p,\gamma\sim\mathcal{U}[0,0.06]$ and $\varepsilon\sim\mathcal{U}[0,0.02]$.
+
+\subsection{Session streams}
+A real link produces consecutive sessions. In a stream of 60 sessions, the channel parameters follow a reflected random walk with a step size of 4\% of their range. In 70\% of the streams Eve starts attacking at a random session between 15 and 45 and stays active until the end, using intercept-resend or Breidbart with $r\in\{0.05,0.1,0.2\}$.
+
+\subsection{Validation}
+Simulated QBER values match~\eqref{eq:eve} and the noise models within a mean absolute deviation of 0.004. Table~\ref{tab:setup} summarizes the configuration.
+
+\begin{table}[t]
+\centering
+\caption{Simulation and data configuration}
+\label{tab:setup}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Qubits per session & 512 (256 sifted on average) \\
+Attacks & Z/X I-R, Breidbart, biased I-R \\
+Attack rates $r$ & 0.05, 0.1, 0.2, 0.5 \\
+Channel & $p,\gamma\le 0.06$, $\varepsilon\le 0.02$ \\
+Training & 960 sessions; 48 streams $\times$ 60 \\
+Tuning (seed 999) & 480 sessions; 16 streams \\
+Test (seed 2026) & 960 sessions; 48 streams \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Detection Methods}
+
+\subsection{Session features}
+From each session we extract only quantities that Alice and Bob can observe. The baseline feature set (v1) contains the sampled QBER, the QBER per basis, the signed and absolute basis gap, the sifting ratio, and error-run statistics. The extended set (v2) adds the QBER conditioned on basis and Alice's bit ($Z_0$, $Z_1$, $X_0$, $X_1$), the difference $Z_1-Z_0$ as an amplitude-damping signature, a symmetric error estimate $\tfrac12\bigl(\min(Z_0,Z_1) + \tfrac12(X_0+X_1)\bigr)$, Bob's bit bias per basis, and sliding-window QBER statistics.
+
+\subsection{Causal context features and CUSUM}
+For session $t$ of a stream we use only sessions $1,\dots,t-1$. Let $\hat q_t$ be the median QBER of the last $W=30$ accepted sessions and $n_s$ the sifted length. We define
+\begin{align}
+\Delta_t &= Q_t - \hat q_t, \qquad z_t = \Delta_t / \sigma_t, \\
+\sigma_t^2 &= \hat q_t(1-\hat q_t)/n_s + \widehat{\mathrm{Var}}(Q)/W, \\
+S_t &= \max\bigl(0,\; S_{t-1} + z_t - k\bigr), \quad k = 0.5 .
+\end{align}
+A session is accepted into the baseline only if $z_t < 2.5$, so alarming sessions do not contaminate it. This rule uses no labels. Analogous differences are computed for the symmetric error estimate and the amplitude-damping signature. $S_t$ is the one-sided CUSUM statistic~\cite{page1954}. Used alone with a fixed threshold $h$, it forms an unsupervised detector.
+
+\subsection{Classifiers}
+As classical models we use the QBER threshold, logistic regression, random forest and gradient boosting~\cite{sklearn}. As quantum models we use a quantum kernel support vector machine (QSVC) with the fidelity kernel
+\begin{equation}
+k(\mathbf{x},\mathbf{x}') = \bigl|\langle 0|\,U^\dagger(\mathbf{x}')\,U(\mathbf{x})\,|0\rangle\bigr|^2 ,
+\end{equation}
+where $U$ is a ZZ feature map on four qubits with two repetitions and linear entanglement~\cite{havlicek2019}. We also use a variational quantum classifier (VQC) with a RealAmplitudes ansatz trained by COBYLA. Inputs are reduced to four dimensions, either by principal component analysis (PCA) or by selecting four features on the tuning set. They are then scaled to angles in $[0,\beta\pi]$, where $\beta$ is the kernel bandwidth.
+
+\section{Experimental Protocol}
+
+To ensure a fair comparison, (i) every quantum model is compared with classical models that receive the same four-dimensional input; (ii) the hyperparameters of QSVC ($\beta$, $C$) and RBF-SVM ($\gamma$, $C$) are selected on a separate tuning set with grids of equal size, and grids that hit an edge are extended; (iii) because VQC is trained on 300 samples, its classical counterparts are also reported with 300 samples. We use stratified 5-fold cross-validation, grouped by stream for stream data to prevent leakage. Finally, we freeze all models, hyperparameters and thresholds and evaluate them once on a held-out test set generated with a different seed. Thresholds for a 5\% false positive rate (FPR) are chosen from out-of-fold scores on the training data. Confidence intervals are 95\% bootstrap intervals with 1000 resamples, resampling whole streams for stream data.
+
+\section{Results}
+
+\subsection{The single-session ceiling}
+Table~\ref{tab:features} compares feature sets with logistic regression. On independent sessions, v1 and v2 improve on the QBER threshold (0.804 to 0.841). A classifier that additionally knows the channel parameters (oracle) reaches 0.878. Fig.~\ref{fig:block} explains this gap. As the block grows from 256 to 4096 qubits, the oracle approaches an AUC of 0.99, while session features saturate near 0.81.
+
+The reason follows from the error model. A random-basis intercept-resend attack adds the same error $r/4$ to $Z_0$, $Z_1$, $X_0$ and $X_1$, exactly as depolarizing noise adds $p/2$. Measured conditional error rates confirm this: for $p=0.1$ and for $r=0.2$ they all lie between 0.047 and 0.057, whereas amplitude damping gives $Z_0=0$ and $Z_1=0.10$. Without knowledge of the channel, a low-rate attack cannot be separated from slightly higher noise. This limit is information-theoretic rather than statistical.
+
+\begin{table}[t]
+\centering
+\caption{Cross-validated ROC-AUC of logistic regression for different feature sets}
+\label{tab:features}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Data & Feature set & ROC-AUC \\
+\midrule
+Sessions & QBER only & 0.804 \\
+ & v1 & 0.841 \\
+ & v2 & 0.841 \\
+ & Oracle (channel known) & 0.878 \\
+\midrule
+Streams & QBER only & 0.741 \\
+ & v2 (session only) & 0.781 \\
+ & Context only & 0.879 \\
+ & v2 + context & 0.887 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{block_size_en.pdf}
+\caption{ROC-AUC versus block size for distinguishing clean sessions from low-rate attacks ($r\le 0.1$). The oracle approaches 0.99, while session features saturate.}
+\label{fig:block}
+\end{figure}
+
+\subsection{Temporal context}
+Past sessions provide the missing baseline. On streams, context features raise the AUC from 0.781 to 0.887 (Table~\ref{tab:features}). In a permutation importance analysis, the CUSUM statistic is by far the most important feature. Fig.~\ref{fig:stream} shows a Breidbart attack with $r=0.1$. Individual attacked sessions are hidden in the noise, but the CUSUM accumulates evidence and raises an alarm three sessions after the attack starts. During the attack the baseline is frozen, because the attacked sessions are not accepted into it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{stream_example_en.pdf}
+\caption{A stream with a drifting channel and a Breidbart attack ($r=0.1$) starting at session 41. Top: session QBER and the causal baseline. Bottom: CUSUM statistic.}
+\label{fig:stream}
+\end{figure}
+
+\subsection{Quantum classifiers}
+On the tuning set, both QSVC and RBF-SVM preferred the smoothest end of their grids. The QSVC moved towards $\beta\to 0$ and large $C$ ($\beta=0.01$, $C=1000$) in two successive grid extensions. In this regime the fidelity kernel reduces to a smooth classical kernel, which indicates that the task does not benefit from quantum structure.
+
+Table~\ref{tab:quantum} reports the cross-validated comparison. QSVC matches its classical counterparts with the same input (0.839 versus 0.838). With 300 training samples it shows no data-efficiency advantage. VQC falls behind by 0.07 to 0.09. On streams, PCA to four components reduces every model from 0.887 to 0.806, because the variance-based projection discards the CUSUM signal. Four features selected on the tuning set ($S_t$, the symmetric error estimate, $Z_0$ and $Q_X$) remove this loss, but the gain applies equally to QSVC (0.892) and logistic regression (0.891).
+
+An ablation over 2 to 8 qubits shows exponential concentration~\cite{thanasilp2024}. At eight qubits and $\beta=1$, the off-diagonal kernel values have a mean of 0.009 and a variance of $4\times10^{-4}$, and the AUC drops to 0.66. The best AUC (about 0.83) is obtained at $\beta\in[0.05,0.1]$ regardless of the number of qubits, which agrees with~\cite{shaydulin2022}.
+
+Fig.~\ref{fig:noise} shows the effect of finite sampling. With $\beta=0.01$, the kernel values have a mean of 0.995 and a standard deviation of only 0.005. With 4096 shots, the estimation error (about 0.001) is a fifth of this spread, and the AUC drops from 0.839 to 0.734. Adding approximate gate noise ($p=0.003$ per gate) lowers it further to 0.641. A larger bandwidth ($\beta=0.25$) has a spread of 0.24 and is robust (0.816 at 1024 shots), but it remains below the classical baseline (0.838). A kernel tuned on a noiseless simulator is therefore the most fragile one on hardware.
+
+\begin{table}[t]
+\centering
+\caption{Cross-validated ROC-AUC of quantum and classical models with matched input}
+\label{tab:quantum}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Setting & Classical & QSVC & VQC \\
+\midrule
+Sessions, PCA-4 & 0.838 & 0.839 & 0.769 \\
+Sessions, PCA-4, $n=300$ & 0.841 & 0.838 & 0.769 \\
+Streams, PCA-4 & 0.806 & 0.806 & 0.705 \\
+Streams, 4 selected features & 0.891 & 0.892 & 0.803 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{qsvc_noise_en.pdf}
+\caption{QSVC ROC-AUC under shot noise for different kernel bandwidths. The kernel tuned on a noiseless simulator ($\beta=0.01$) is the most fragile.}
+\label{fig:noise}
+\end{figure}
+
+\subsection{Held-out test set}
+Table~\ref{tab:final} reports the final results on the test set. They agree with cross-validation (0.887 versus 0.883 for logistic regression with context), which confirms that tuning and feature selection did not overfit. Paired bootstrap differences are significant for session features over the QBER threshold ($+0.044$, CI $[0.026, 0.064]$) and for context over no context ($+0.110$, CI $[0.051, 0.165]$). They are not significant for QSVC versus classical models ($-0.002$, CI $[-0.006, 0.001]$ on sessions and $+0.007$, CI $[-0.008, 0.025]$ on streams), nor for CUSUM versus supervised logistic regression ($+0.007$, CI $[-0.014, 0.030]$).
+
+Fig.~\ref{fig:detection} shows detection rates at 5\% FPR. With context, attacks with $r=0.1$ are detected in 95--97\% of the sessions, compared with 28--37\% without context. Attacks with $r=0.05$ remain difficult (26--62\%). With a frozen threshold $h=8$, the unsupervised CUSUM raises a false alarm in 8\% of the test streams before Eve starts. It detects every stream with $r=0.1$ and $r=0.2$, with median delays of 3.5 and 2 sessions, and 60\% of the streams with $r=0.05$.
+
+Two further analyses confirm the single-session limit. A four-class attack-type classifier reaches a balanced accuracy of only 0.44 (chance level 0.25), and it confuses intercept-resend with Breidbart. A regression of the key fraction known to Eve reaches $R^2=0.74$, but the QBER alone also gives $R^2=0.74$. The additional information that Breidbart extracts at the same QBER is invisible in the observable data.
+
+\begin{table}[t]
+\centering
+\caption{Held-out test set: ROC-AUC with 95\% bootstrap CI and detection rate (TPR) at 5\% FPR}
+\label{tab:final}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & ROC-AUC [95\% CI] & TPR \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Independent sessions}} \\
+QBER threshold & 0.793 [0.767, 0.820] & 0.44 \\
+LogReg (v2) & 0.838 [0.812, 0.861] & 0.47 \\
+Random forest (v2) & 0.835 [0.809, 0.858] & 0.48 \\
+QSVC (PCA-4) & 0.836 [0.810, 0.859] & 0.46 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Session streams}} \\
+QBER threshold & 0.727 [0.664, 0.791] & 0.28 \\
+LogReg (no context) & 0.773 [0.706, 0.840] & 0.32 \\
+LogReg (with context) & 0.883 [0.807, 0.944] & 0.68 \\
+Random forest (with context) & 0.891 [0.819, 0.949] & 0.68 \\
+QSVC (4 selected features) & 0.889 [0.819, 0.949] & 0.71 \\
+CUSUM (unsupervised) & 0.889 [0.818, 0.951] & 0.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{detection_en.pdf}
+\caption{Detection rate at 5\% FPR on the held-out test streams by attack type and rate. Thresholds were chosen on the training data.}
+\label{fig:detection}
+\end{figure}
+
+\section{Discussion}
+
+Our results separate three limits. The statistical limit, set by the sifted block length, loosens as blocks grow. The information-theoretic limit, set by the symmetry between random-basis attacks and depolarizing noise, does not loosen and is removed only by information about the channel. Practical systems possess this information in the history of the link, and a simple CUSUM detector extracts it without labeled attack data. This result is relevant for deployment, because labeled attacks are rarely available.
+
+The absence of a quantum advantage agrees with the structure of the problem. The discriminative information resides in a few features and is nearly linear in them. That the tuned quantum kernel converges to its classical limit is a direct symptom of this. Our results also show that matching input information is essential when quantum and classical models are compared, because the qubit budget forces a dimensionality reduction that can dominate the outcome. In addition, quantum kernels should be tuned under the noise of the target hardware.
+
+The study has limitations. All results are simulated, and gate noise is represented by an approximate global depolarizing model. The attack family is restricted to intercept-resend variants and excludes photon-number-splitting, Trojan-horse and detector-blinding attacks. Blocks of 512 qubits are far smaller than those of deployed systems, and 48 test streams leave confidence intervals of about $\pm 0.07$.
+
+\section{Conclusion}
+
+We studied eavesdropper detection in BB84 under drifting, realistic noise. Within a single session, a random-basis intercept-resend attack cannot be distinguished from depolarizing noise, and session-level features saturate near an ROC-AUC of 0.81. Past sessions supply the missing channel baseline. Causal context features and CUSUM raise the ROC-AUC on a held-out test set from 0.727 to 0.891, and an unsupervised CUSUM detector matches supervised models. Under a protocol with matched resources, quantum kernel classifiers equal classical ones and variational classifiers perform worse. We therefore observe no quantum advantage for this task. Future work includes validation on quantum hardware, broader attack families and longer blocks.
+
+\begin{thebibliography}{99}
+
+\bibitem{bb84}
+C.~H. Bennett and G.~Brassard, ``Quantum cryptography: Public key distribution and coin tossing,'' in \emph{Proc. IEEE Int. Conf. Computers, Systems and Signal Processing}, Bangalore, India, 1984, pp. 175--179.
+
+\bibitem{shor2000}
+P.~W. Shor and J.~Preskill, ``Simple proof of security of the BB84 quantum key distribution protocol,'' \emph{Phys. Rev. Lett.}, vol.~85, no.~2, pp. 441--444, 2000.
+
+\bibitem{isha2026}
+Isha, D.~Singh, D.~Kumar, S.~K. Pal, P.~Hambarde, and A.~Shukla, ``Beyond the QBER threshold: A temporal QBER based machine learning framework for multi attack detection in BB84 QKD,'' arXiv:2608.04047, 2026.
+
+\bibitem{alkuwari2025}
+A.~Al-Kuwari, N.~Mohamed, S.~Al-Kuwari, A.~Farouk, and B.~K. Behera, ``Resisting quantum key distribution attacks using quantum machine learning,'' arXiv:2509.14282, 2025.
+
+\bibitem{alkuwari2026}
+A.~Al-Kuwari, S.~Alqrinawi, L.~Al-Amir, A.~Mollazehi, and S.~Al-Kuwari, ``Machine learning techniques for enhancing quantum key distribution,'' arXiv:2603.07384, 2026.
+
+\bibitem{bennett1992}
+C.~H. Bennett, F.~Bessette, G.~Brassard, L.~Salvail, and J.~Smolin, ``Experimental quantum cryptography,'' \emph{J. Cryptology}, vol.~5, no.~1, pp. 3--28, 1992.
+
+\bibitem{gisin2002}
+N.~Gisin, G.~Ribordy, W.~Tittel, and H.~Zbinden, ``Quantum cryptography,'' \emph{Rev. Mod. Phys.}, vol.~74, no.~1, pp. 145--195, 2002.
+
+\bibitem{scarani2009}
+V.~Scarani, H.~Bechmann-Pasquinucci, N.~J. Cerf, M.~Du\v{s}ek, N.~L\"utkenhaus, and M.~Peev, ``The security of practical quantum key distribution,'' \emph{Rev. Mod. Phys.}, vol.~81, no.~3, pp. 1301--1350, 2009.
+
+\bibitem{havlicek2019}
+V.~Havl\'{\i}\v{c}ek, A.~D. C\'orcoles, K.~Temme, A.~W. Harrow, A.~Kandala, J.~M. Chow, and J.~M. Gambetta, ``Supervised learning with quantum-enhanced feature spaces,'' \emph{Nature}, vol.~567, pp. 209--212, 2019.
+
+\bibitem{schuld2019}
+M.~Schuld and N.~Killoran, ``Quantum machine learning in feature Hilbert spaces,'' \emph{Phys. Rev. Lett.}, vol.~122, no.~4, p. 040504, 2019.
+
+\bibitem{shaydulin2022}
+R.~Shaydulin and S.~M. Wild, ``Importance of kernel bandwidth in quantum machine learning,'' \emph{Phys. Rev. A}, vol.~106, no.~4, 2022.
+
+\bibitem{thanasilp2024}
+S.~Thanasilp, S.~Wang, M.~Cerezo, and Z.~Holmes, ``Exponential concentration in quantum kernel methods,'' \emph{Nature Communications}, vol.~15, 2024, doi:10.1038/s41467-024-49287-w.
+
+\bibitem{huang2021}
+H.-Y. Huang, M.~Broughton, M.~Mohseni, R.~Babbush, S.~Boixo, H.~Neven, and J.~R. McClean, ``Power of data in quantum machine learning,'' \emph{Nature Communications}, vol.~12, p. 2631, 2021.
+
+\bibitem{qiskit}
+A.~Javadi-Abhari \emph{et~al.}, ``Quantum computing with Qiskit,'' arXiv:2405.08810, 2024.
+
+\bibitem{page1954}
+E.~S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol.~41, no.~1/2, pp. 100--115, 1954.
+
+\bibitem{sklearn}
+F.~Pedregosa \emph{et~al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, pp. 2825--2830, 2011.
+
+\end{thebibliography}
+
+\end{document}
